@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 3
   tags:
   - GolpeJugador
+  - suelo
+  - Enemy
   layers:
   - Default
   - TransparentFX
@@ -13,8 +15,8 @@ TagManager:
   - Water
   - UI
   - suelo
-  - 
-  - 
+  - Enemy
+  - Player
   - 
   - 
   - 
@@ -54,8 +56,14 @@ TagManager:
   - name: piso
     uniqueID: 4060646383
     locked: 0
+  - name: water
+    uniqueID: 427085877
+    locked: 0
   - name: perosnaje
     uniqueID: 2184077037
+    locked: 0
+  - name: puerta
+    uniqueID: 3950605449
     locked: 0
   m_RenderingLayers:
   - Default
