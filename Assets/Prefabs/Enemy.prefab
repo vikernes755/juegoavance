@@ -494,10 +494,11 @@ MonoBehaviour:
     m_Bits: 64
   deteccionBorde: 0.5
   rangoDeteccion: 5
-  vida: 7
+  vida: 6
   barraVida: {fileID: 1405318659962849711}
   rangoAtaque: 1
   cooldownAtaque: 1
+  tiempoGolpe: 0.2
   playerLayer:
     serializedVersion: 2
     m_Bits: 256
@@ -535,8 +536,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.0014235004, y: 0.76273173}
-  m_Size: {x: 5.5021267, y: 8.728825}
+  m_Offset: {x: 0.365144, y: 0.76273173}
+  m_Size: {x: 1.5012106, y: 8.728825}
   m_Direction: 0
 --- !u!50 &5171676045755257703
 Rigidbody2D:

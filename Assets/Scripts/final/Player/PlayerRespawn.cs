@@ -43,7 +43,8 @@ public class PlayerRespawn : MonoBehaviour
         if (animator != null)
             animator.SetTrigger("hurt");
 
-        if (vidaActual <= 0)
+        // Cambiar <= 0 por <= -1
+        if (vidaActual <= -1)
             Morir();
     }
 

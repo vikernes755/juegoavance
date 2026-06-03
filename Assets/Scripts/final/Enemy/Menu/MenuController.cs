@@ -9,23 +9,20 @@ public class MenuController : MonoBehaviour
     {
         ProgresoJuego.CargarProgreso();
 
-        // Mostrar reanudar solo si ya jugó algún nivel
         if (botonReanudar != null)
             botonReanudar.SetActive(ProgresoJuego.nivelDesbloqueado > 1);
     }
 
     public void Play()
     {
-        SceneManager.LoadScene("SelectLevel");
-
-
+        // Reiniciar puntos al empezar desde cero
         SistemaPuntos.puntosTotales = 0;
         PlayerPrefs.SetInt("Puntos", 0);
         PlayerPrefs.Save();
-        SceneManager.LoadScene("SelectLevel");
 
         if (SistemaPuntos.instancia != null)
             SistemaPuntos.instancia.ReiniciarPuntos();
+
         SceneManager.LoadScene("SelectLevel");
     }
 
@@ -40,7 +37,7 @@ public class MenuController : MonoBehaviour
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
-    Application.Quit();
+        Application.Quit();
 #endif
         Debug.Log("Saliendo del juego");
     }

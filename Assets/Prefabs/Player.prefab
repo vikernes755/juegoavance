@@ -217,7 +217,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::playerController
   speed: 6
-  jumpForce: 13
+  jumpForce: 14
   fallMultiplier: 3
   lowJumpMultiplier: 4
   limiteIzquierdo: -24
@@ -262,7 +262,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6912761b14df1d4fafbd5e2786aa85a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRespawn
-  vidaMaxima: 6
+  vidaMaxima: 7
   barraVida: {fileID: 0}
 --- !u!114 &7345839894147231775
 MonoBehaviour:

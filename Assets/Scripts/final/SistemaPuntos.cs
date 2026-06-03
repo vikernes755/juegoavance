@@ -12,17 +12,17 @@ public class SistemaPuntos : MonoBehaviour
 
     void Awake()
     {
-        if (instancia == null)
-        {
-            instancia = this;
-            DontDestroyOnLoad(gameObject);
-            puntosTotales = PlayerPrefs.GetInt("Puntos", 0);
-        }
-        else
+        if (instancia != null && instancia != this)
         {
             Destroy(gameObject);
             return;
         }
+
+        instancia = this;
+        DontDestroyOnLoad(gameObject);
+
+        // Cargar puntos guardados
+        puntosTotales = PlayerPrefs.GetInt("Puntos", 0);
     }
 
     void OnEnable()
@@ -37,7 +37,6 @@ public class SistemaPuntos : MonoBehaviour
 
     void OnSceneCargada(Scene scene, LoadSceneMode mode)
     {
-        // Buscar el TextoPuntos en la nueva escena
         GameObject textoObj = GameObject.Find("TextoPuntos");
         if (textoObj != null)
             textoPuntos = textoObj.GetComponent<TextMeshProUGUI>();

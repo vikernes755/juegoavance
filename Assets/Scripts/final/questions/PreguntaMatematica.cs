@@ -13,30 +13,39 @@ public class PreguntaMatematica : MonoBehaviour
     public TextMeshProUGUI textoIntentos;
     public TextMeshProUGUI textoFeedback;
     public TMP_InputField inputRespuesta;
+    public GameObject iconoPregunta;
 
     [Header("Configuracion")]
     public string siguienteNivel = "Lvl2";
     public int intentosMaximos = 3;
+    public int numeroPuerta = 1;
 
     public enum TipoOperacion { Suma, Resta, Multiplicacion, Division, Todas }
     public TipoOperacion tipoOperacion = TipoOperacion.Todas;
 
+    public static int preguntasCorrectas = 0;
+    public static int totalPuertas = 3;
+
     private int respuestaCorrecta;
     private int intentosRestantes;
     private bool panelAbierto = false;
+    private bool yaContestada = false;
+
+    private static PreguntaMatematica puertaActiva = null;
 
     void Start()
     {
+        if (numeroPuerta == 1)
+            preguntasCorrectas = 0;
+
         panelPregunta.SetActive(false);
         intentosRestantes = intentosMaximos;
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player") && !panelAbierto)
-        {
+        if (other.CompareTag("Player") && !panelAbierto && !yaContestada)
             AbrirPanel();
-        }
     }
 
     void PausarEnemigos(bool pausar)
@@ -50,30 +59,60 @@ public class PreguntaMatematica : MonoBehaviour
             EnemyController ec = enemigo.GetComponent<EnemyController>();
             if (ec != null) ec.enabled = !pausar;
 
+            Animator anim = enemigo.GetComponent<Animator>();
+            if (anim != null) anim.speed = pausar ? 0f : 1f;
+
             Rigidbody2D rb = enemigo.GetComponent<Rigidbody2D>();
-            if (rb != null && pausar)
-                rb.linearVelocity = Vector2.zero;
+            if (rb != null)
+            {
+                if (pausar)
+                {
+                    rb.linearVelocity = Vector2.zero;
+                    rb.angularVelocity = 0f;
+                    rb.constraints = RigidbodyConstraints2D.FreezeAll;
+                    rb.bodyType = RigidbodyType2D.Static;
+                }
+                else
+                {
+                    rb.bodyType = RigidbodyType2D.Dynamic;
+                    rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+                }
+            }
         }
     }
 
     void AbrirPanel()
     {
+        puertaActiva = this;
         panelAbierto = true;
         panelPregunta.SetActive(true);
         intentosRestantes = intentosMaximos;
         GenerarPregunta();
 
+        // Ocultar icono de pregunta
+        if (iconoPregunta != null)
+            iconoPregunta.SetActive(false);
+
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
-            player.GetComponent<playerController>().enabled = false;
+            playerController pc = player.GetComponent<playerController>();
+            if (pc != null) pc.enabled = false;
+
+            Animator anim = player.GetComponent<Animator>();
+            if (anim != null) anim.speed = 0f;
+
             Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
             if (rb != null)
+            {
                 rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeAll;
+                rb.bodyType = RigidbodyType2D.Static;
+            }
         }
 
         PausarEnemigos(true);
-
         inputRespuesta.text = "";
         StartCoroutine(ActivarInput());
     }
@@ -103,76 +142,107 @@ public class PreguntaMatematica : MonoBehaviour
         else
             operacion = Random.Range(0, 4);
 
+        int a = 0, b = 0;
+
         switch (operacion)
         {
-            case 0: // Suma
-                int a0 = Random.Range(1, 20);
-                int b0 = Random.Range(1, 20);
-                textoPregunta.text = $"¿Cuánto es {a0} + {b0}?";
-                respuestaCorrecta = a0 + b0;
+            case 0:
+                a = Random.Range(2, 20);
+                b = Random.Range(2, 20);
+                respuestaCorrecta = a + b;
+                textoPregunta.text = $"Puerta {numeroPuerta}/3\n¿Cuánto es {a} + {b}?";
                 break;
-
-            case 1: // Resta
-                int a1 = Random.Range(1, 20);
-                int b1 = Random.Range(1, 20);
-                if (a1 < b1) { int temp = a1; a1 = b1; b1 = temp; }
-                textoPregunta.text = $"¿Cuánto es {a1} - {b1}?";
-                respuestaCorrecta = a1 - b1;
+            case 1:
+                a = Random.Range(5, 20);
+                b = Random.Range(1, a);
+                respuestaCorrecta = a - b;
+                textoPregunta.text = $"Puerta {numeroPuerta}/3\n¿Cuánto es {a} - {b}?";
                 break;
-
-            case 2: // Multiplicacion
-                int a2 = Random.Range(1, 12);
-                int b2 = Random.Range(1, 12);
-                textoPregunta.text = $"¿Cuánto es {a2} x {b2}?";
-                respuestaCorrecta = a2 * b2;
+            case 2:
+                a = Random.Range(2, 12);
+                b = Random.Range(2, 12);
+                respuestaCorrecta = a * b;
+                textoPregunta.text = $"Puerta {numeroPuerta}/3\n¿Cuánto es {a} x {b}?";
                 break;
-
-            case 3: // Division
-                int b3 = Random.Range(1, 10);
-                int resultado = Random.Range(1, 10);
-                int a3 = b3 * resultado; // asegurar division exacta
-                textoPregunta.text = $"¿Cuánto es {a3} ÷ {b3}?";
-                respuestaCorrecta = resultado;
+            case 3:
+                b = Random.Range(2, 10);
+                respuestaCorrecta = Random.Range(2, 10);
+                a = b * respuestaCorrecta;
+                textoPregunta.text = $"Puerta {numeroPuerta}/3\n¿Cuánto es {a} ÷ {b}?";
                 break;
         }
 
+        Debug.Log($"Puerta {numeroPuerta} — Respuesta correcta: {respuestaCorrecta}");
+
         textoIntentos.text = $"Intentos: {intentosRestantes}/{intentosMaximos}";
-        textoFeedback.text = "";
+        textoFeedback.text = $"Correctas: {preguntasCorrectas}/{totalPuertas}";
     }
 
     void ReactivarJugador()
     {
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
-            player.GetComponent<playerController>().enabled = true;
+        {
+            Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
+            if (rb != null)
+            {
+                rb.bodyType = RigidbodyType2D.Dynamic;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+                rb.linearVelocity = Vector2.zero;
+            }
+
+            Animator anim = player.GetComponent<Animator>();
+            if (anim != null) anim.speed = 1f;
+
+            playerController pc = player.GetComponent<playerController>();
+            if (pc != null) pc.enabled = true;
+        }
 
         PausarEnemigos(false);
     }
 
     public void VerificarRespuesta()
     {
+        if (puertaActiva == null) puertaActiva = this;
+
         if (int.TryParse(inputRespuesta.text, out int respuesta))
         {
-            if (respuesta == respuestaCorrecta)
-            {
-                textoFeedback.text = "¡Correcto! Avanzando...";
-                ReactivarJugador();
-                Invoke("CargarSiguienteNivel", 1f);
-            }
-            else
-            {
-                intentosRestantes--;
-                textoIntentos.text = $"Intentos: {intentosRestantes}/{intentosMaximos}";
+            Debug.Log($"Jugador respondió: {respuesta} — Correcta: {puertaActiva.respuestaCorrecta}");
 
-                if (intentosRestantes <= 0)
+            if (respuesta == puertaActiva.respuestaCorrecta)
+            {
+                preguntasCorrectas++;
+                puertaActiva.yaContestada = true;
+                puertaActiva.panelAbierto = false;
+
+                if (preguntasCorrectas >= totalPuertas)
                 {
-                    textoFeedback.text = "¡Sin intentos! Reiniciando...";
+                    textoFeedback.text = "¡Nivel completado! Avanzando...";
                     ReactivarJugador();
-                    Invoke("ReiniciarJuego", 1.5f);
+                    panelPregunta.SetActive(false);
+                    Invoke("CargarSiguienteNivel", 0.5f);
                 }
                 else
                 {
-                    textoFeedback.text = $"Incorrecto. Te quedan {intentosRestantes} intentos.";
+                    textoFeedback.text = $"¡Correcto! Te quedan {totalPuertas - preguntasCorrectas} puertas más.";
+                    ReactivarJugador();
+                    Invoke("CerrarPanel", 0.8f);
+                }
+            }
+            else
+            {
+                puertaActiva.intentosRestantes--;
+                textoIntentos.text = $"Intentos: {puertaActiva.intentosRestantes}/{intentosMaximos}";
+
+                if (puertaActiva.intentosRestantes <= 0)
+                {
+                    textoFeedback.text = "¡Sin intentos! Reiniciando...";
+                    ReactivarJugador();
+                    Invoke("ReiniciarJuego", 0.8f);
+                }
+                else
+                {
+                    textoFeedback.text = $"Incorrecto. Te quedan {puertaActiva.intentosRestantes} intentos.";
                     inputRespuesta.text = "";
                     StartCoroutine(ActivarInput());
                 }
@@ -182,6 +252,12 @@ public class PreguntaMatematica : MonoBehaviour
         {
             textoFeedback.text = "Escribe un número válido.";
         }
+    }
+
+    void CerrarPanel()
+    {
+        panelPregunta.SetActive(false);
+        puertaActiva = null;
     }
 
     void CargarSiguienteNivel()
@@ -195,11 +271,11 @@ public class PreguntaMatematica : MonoBehaviour
 
         SceneManager.LoadScene(siguienteNivel);
     }
-    /// <summary>
-    /// ////////////////////
-    /// </summary>
+
     void ReiniciarJuego()
     {
+        preguntasCorrectas = 0;
+        puertaActiva = null;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

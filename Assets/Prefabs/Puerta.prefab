@@ -1286,6 +1286,8 @@ MonoBehaviour:
   inputRespuesta: {fileID: 0}
   siguienteNivel: Lvl1
   intentosMaximos: 3
+  numeroPuerta: 1
+  tipoOperacion: 4
 --- !u!1 &5120397009991867209
 GameObject:
   m_ObjectHideFlags: 0
